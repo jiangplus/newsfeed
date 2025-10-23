@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechNews - Beautiful News Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #f7931e;
+            --background: #fafafa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-tertiary: #999999;
+            --border-color: #e0e0e0;
+            --hover-bg: #f5f5f5;
+            --upvote-color: #ff6b35;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 12px rgba(255, 107, 53, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .filter-button {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border-color);
+            background: white;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* News List */
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Story Card */
+        .story-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .story-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Voting Section */
+        .vote-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 50px;
+        }
+
+        .upvote-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-tertiary);
+            transition: all 0.2s;
+            padding: 0.25rem;
+            line-height: 1;
+        }
+
+        .upvote-button:hover {
+            color: var(--upvote-color);
+            transform: scale(1.2);
+        }
+
+        .upvote-button.voted {
+            color: var(--upvote-color);
+        }
+
+        .points {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .points-label {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Story Content */
+        .story-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .story-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .story-title a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .story-title a:hover {
+            color: var(--primary-color);
+        }
+
+        .story-domain {
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        .story-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .meta-item a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .meta-item a:hover {
+            color: var(--primary-color);
+        }
+
+        .comments-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.9rem;
+            padding: 0;
+            font-family: inherit;
+            transition: color 0.2s;
+        }
+
+        .comments-button:hover {
+            color: var(--primary-color);
+        }
+
+        /* Rank Badge */
+        .rank-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .story-card {
+                flex-direction: column;
+                padding: 1.25rem;
+            }
+
+            .vote-section {
+                flex-direction: row;
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .rank-badge {
+                top: 0.75rem;
+                right: 0.75rem;
+            }
+
+            .nav {
+                gap: 0.5rem;
+            }
+
+            .nav-link {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .logo {
+                font-size: 1.25rem;
+            }
+
+            .filter-bar {
+                padding: 1rem;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-tertiary);
+            font-size: 0.9rem;
+            margin-top: 4rem;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <span class="logo-icon">📰</span>
+                <span>TechNews</span>
+            </a>
+            <nav class="nav">
+                <a href="#" class="nav-link active" data-filter="all">Top Stories</a>
+                <a href="#" class="nav-link" data-filter="new">New</a>
+                <a href="#" class="nav-link" data-filter="best">Best</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <span class="filter-label">Filter by:</span>
+            <button class="filter-button active" data-category="all">All</button>
+            <button class="filter-button" data-category="tech">Tech</button>
+            <button class="filter-button" data-category="startup">Startup</button>
+            <button class="filter-button" data-category="ai">AI/ML</button>
+            <button class="filter-button" data-category="science">Science</button>
+        </div>
+
+        <!-- News List -->
+        <div class="news-list" id="newsList">
+            <!-- Stories will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Built with ❤️ | A beautiful, lean news reader</p>
+    </footer>
+
+    <script>
+        // Mock news data
+        const newsData = [
+            {
+                id: 1,
+                title: "New JavaScript Framework Promises 10x Performance Boost",
+                url: "https://example.com/js-framework",
+                domain: "techcrunch.com",
+                points: 342,
+                author: "jsmith",
+                time: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+                comments: 87,
+                category: "tech"
+            },
+            {
+                id: 2,
+                title: "AI Breakthrough: New Model Achieves Human-Level Reasoning",
+                url: "https://example.com/ai-breakthrough",
+                domain: "nature.com",
+                points: 856,
+                author: "researcher",
+                time: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
+                comments: 234,
+                category: "ai"
+            },
+            {
+                id: 3,
+                title: "Startup Raises $100M to Build Sustainable Energy Grid",
+                url: "https://example.com/energy-startup",
+                domain: "bloomberg.com",
+                points: 423,
+                author: "energyfan",
+                time: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+                comments: 156,
+                category: "startup"
+            },
+            {
+                id: 4,
+                title: "Scientists Discover New Method for Carbon Capture",
+                url: "https://example.com/carbon-capture",
+                domain: "science.org",
+                points: 612,
+                author: "climatetech",
+                time: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+                comments: 98,
+                category: "science"
+            },
+            {
+                id: 5,
+                title: "Open Source Tool for Building Modern Web Apps Released",
+                url: "https://example.com/web-tool",
+                domain: "github.com",
+                points: 289,
+                author: "devtool",
+                time: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
+                comments: 67,
+                category: "tech"
+            },
+            {
+                id: 6,
+                title: "Machine Learning Model Predicts Protein Structures with 95% Accuracy",
+                url: "https://example.com/protein-ml",
+                domain: "deepmind.com",
+                points: 721,
+                author: "biotech",
+                time: new Date(Date.now() - 10 * 60 * 60 * 1000), // 10 hours ago
+                comments: 143,
+                category: "ai"
+            },
+            {
+                id: 7,
+                title: "YC-Backed Startup Disrupting Traditional Finance Industry",
+                url: "https://example.com/fintech",
+                domain: "ycombinator.com",
+                points: 398,
+                author: "startupnews",
+                time: new Date(Date.now() - 12 * 60 * 60 * 1000), // 12 hours ago
+                comments: 201,
+                category: "startup"
+            },
+            {
+                id: 8,
+                title: "Quantum Computing Advances: New Qubit Design Doubles Coherence Time",
+                url: "https://example.com/quantum",
+                domain: "quantumjournal.org",
+                points: 534,
+                author: "quantumfan",
+                time: new Date(Date.now() - 14 * 60 * 60 * 1000), // 14 hours ago
+                comments: 89,
+                category: "science"
+            },
+            {
+                id: 9,
+                title: "The Future of Remote Work: Tools and Practices for 2025",
+                url: "https://example.com/remote-work",
+                domain: "wired.com",
+                points: 276,
+                author: "remoteworker",
+                time: new Date(Date.now() - 16 * 60 * 60 * 1000), // 16 hours ago
+                comments: 112,
+                category: "tech"
+            },
+            {
+                id: 10,
+                title: "Neural Networks Learn to Code: Implications for Software Development",
+                url: "https://example.com/ai-coding",
+                domain: "arxiv.org",
+                points: 645,
+                author: "mlresearch",
+                time: new Date(Date.now() - 18 * 60 * 60 * 1000), // 18 hours ago
+                comments: 178,
+                category: "ai"
+            },
+            {
+                id: 11,
+                title: "New Browser Engine Written in Rust Shows Promise",
+                url: "https://example.com/browser-rust",
+                domain: "mozilla.org",
+                points: 412,
+                author: "rustdev",
+                time: new Date(Date.now() - 20 * 60 * 60 * 1000), // 20 hours ago
+                comments: 156,
+                category: "tech"
+            },
+            {
+                id: 12,
+                title: "Breakthrough in Fusion Energy: Net Positive Energy Achieved",
+                url: "https://example.com/fusion",
+                domain: "energy.gov",
+                points: 1243,
+                author: "fusion",
+                time: new Date(Date.now() - 22 * 60 * 60 * 1000), // 22 hours ago
+                comments: 445,
+                category: "science"
+            }
+        ];
+
+        // State
+        let stories = [...newsData];
+        let votedStories = new Set();
+        let currentFilter = 'all';
+        let currentCategory = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStories();
+            setupEventListeners();
+        });
+
+        // Render stories
+        function renderStories() {
+            const newsList = document.getElementById('newsList');
+            
+            // Filter stories
+            let filteredStories = stories.filter(story => {
+                if (currentCategory === 'all') return true;
+                return story.category === currentCategory;
+            });
+
+            // Sort stories based on filter
+            if (currentFilter === 'new') {
+                filteredStories.sort((a, b) => b.time - a.time);
+            } else if (currentFilter === 'best') {
+                filteredStories.sort((a, b) => (b.points / (Date.now() - b.time)) - (a.points / (Date.now() - a.time)));
+            } else {
+                filteredStories.sort((a, b) => b.points - a.points);
+            }
+
+            if (filteredStories.length === 0) {
+                newsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No stories found</h3>
+                        <p>Try selecting a different category or filter</p>
+                    </div>
+                `;
+                return;
+            }
+
+            newsList.innerHTML = filteredStories.map((story, index) => `
+                <article class="story-card" data-id="${story.id}">
+                    <div class="rank-badge">#${index + 1}</div>
+                    <div class="vote-section">
+                        <button class="upvote-button ${votedStories.has(story.id) ? 'voted' : ''}" data-id="${story.id}">
+                            ▲
+                        </button>
+                        <div class="points">${story.points}</div>
+                        <div class="points-label">points</div>
+                    </div>
+                    <div class="story-content">
+                        <h2 class="story-title">
+                            <a href="${story.url}" target="_blank" rel="noopener noreferrer">${story.title}</a>
+                            <span class="story-domain">(${story.domain})</span>
+                        </h2>
+                        <div class="story-meta">
+                            <span class="meta-item">
+                                👤 <a href="#">${story.author}</a>
+                            </span>
+                            <span class="meta-item">
+                                🕐 ${formatTime(story.time)}
+                            </span>
+                            <button class="comments-button" data-id="${story.id}">
+                                💬 ${story.comments} comments
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            // Re-attach event listeners for upvote buttons
+            document.querySelectorAll('.upvote-button').forEach(button => {
+                button.addEventListener('click', handleUpvote);
+            });
+        }
+
+        // Handle upvote
+        function handleUpvote(e) {
+            const storyId = parseInt(e.target.dataset.id);
+            const story = stories.find(s => s.id === storyId);
+            
+            if (!story) return;
+
+            if (votedStories.has(storyId)) {
+                // Unvote
+                votedStories.delete(storyId);
+                story.points -= 1;
+                e.target.classList.remove('voted');
+            } else {
+                // Vote
+                votedStories.add(storyId);
+                story.points += 1;
+                e.target.classList.add('voted');
+            }
+
+            // Update the points display
+            const pointsElement = e.target.parentElement.querySelector('.points');
+            pointsElement.textContent = story.points;
+        }
+
+        // Format time ago
+        function formatTime(date) {
+            const seconds = Math.floor((Date.now() - date) / 1000);
+            
+            if (seconds < 60) return `${seconds} seconds ago`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+            return `${Math.floor(seconds / 86400)} days ago`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Nav links (filter)
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Update active state
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    // Update filter
+                    currentFilter = e.target.dataset.filter;
+                    renderStories();
+                });
+            });
+
+            // Category filter buttons
+            document.querySelectorAll('.filter-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    // Update active state
+                    document.querySelectorAll('.filter-button').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    // Update category
+                    currentCategory = e.target.dataset.category;
+                    renderStories();
+                });
+            });
+        }
+
+        // Update times periodically
+        setInterval(() => {
+            const timeElements = document.querySelectorAll('.story-meta .meta-item:nth-child(2)');
+            timeElements.forEach((element, index) => {
+                const story = stories[index];
+                if (story) {
+                    element.textContent = `🕐 ${formatTime(story.time)}`;
+                }
+            });
+        }, 60000); // Update every minute
+    </script>
+</body>
+</html>
